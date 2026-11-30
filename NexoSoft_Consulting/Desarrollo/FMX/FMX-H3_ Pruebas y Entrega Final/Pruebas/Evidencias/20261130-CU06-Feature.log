@@ -1,0 +1,10 @@
+PASS  Tests\Feature\Cu06Test
+  ✓ historial muestra el mensaje vacio y oculta la tabla                                                         9.22s
+  ✓ historial muestra el error junto a hasta y permite corregir el rango                                         0.56s
+  ✓ historial filtra por vendedor sin permitir suplantacion                                                      0.06s
+  ✓ historial busca por numero de factura                                                                        0.05s
+  ✓ sin numero de factura el historial y los reportes no cambian                                                 0.34s
+  ✓ vendedor no ve facturas ajenas aunque busque su numero                                                       0.03s
+
+  Tests:    6 passed (47 assertions)
+  Duration: 14.31s
