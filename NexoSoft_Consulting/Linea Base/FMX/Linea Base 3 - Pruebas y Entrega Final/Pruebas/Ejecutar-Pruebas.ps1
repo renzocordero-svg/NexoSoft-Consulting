@@ -5,7 +5,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$appPath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../FMX-H2_ Diseño y Desarrollo Core/App-ferremax'))
+$appPath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../Linea base 2 - Diseño y Desarrollo Core/App-ferremax'))
 $phpunitPath = Join-Path $appPath 'vendor/phpunit/phpunit/phpunit'
 if (!(Test-Path -LiteralPath $phpunitPath)) {
     throw 'Faltan dependencias. Ejecute composer install dentro de App-ferremax del Hito 2.'
