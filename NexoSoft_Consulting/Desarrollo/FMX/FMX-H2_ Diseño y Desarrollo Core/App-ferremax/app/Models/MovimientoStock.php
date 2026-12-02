@@ -17,6 +17,7 @@ class MovimientoStock extends Model
         'cantidad',
         'fecha_hora',
         'usuario_id',
+        'sede_id',
         'motivo',
     ];
 
@@ -27,6 +28,11 @@ class MovimientoStock extends Model
     public function producto()
     {
         return $this->belongsTo(Producto::class);
+    }
+
+    public function sede()
+    {
+        return $this->belongsTo(Sede::class);
     }
 
     public function usuario()

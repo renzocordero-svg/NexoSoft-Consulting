@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Producto;
+use App\Models\Sede;
+use App\Models\StockSede;
 use Illuminate\Database\Seeder;
 
 class ProductoSeeder extends Seeder
@@ -67,8 +69,15 @@ class ProductoSeeder extends Seeder
             ],
         ];
 
+        // SC-002: las existencias iniciales se cargan en la sede principal; en las demás sedes empiezan en 0.
+        $principal = Sede::principal();
         foreach ($productos as $datos) {
-            Producto::firstOrCreate(['nombre' => $datos['nombre']], $datos);
+            $cantidad = $datos['cantidad_stock'];
+            unset($datos['cantidad_stock']);
+            $producto = Producto::firstOrCreate(['nombre' => $datos['nombre']], $datos);
+            if ($producto->wasRecentlyCreated) {
+                StockSede::where('producto_id', $producto->id)->where('sede_id', $principal->id)->update(['cantidad_stock' => $cantidad]);
+            }
         }
     }
 }

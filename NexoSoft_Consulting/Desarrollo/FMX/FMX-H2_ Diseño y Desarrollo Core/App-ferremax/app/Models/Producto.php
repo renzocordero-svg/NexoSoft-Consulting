@@ -2,17 +2,20 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Producto extends Model
 {
     use HasFactory;
 
+    // SC-002: el stock ya no es una columna del producto; se guarda por sede en stock_sedes.
+    // cantidad_stock solo existe como atributo calculado cuando la consulta usa conStockDe().
     protected $fillable = [
         'nombre',
         'proveedor',
-        'cantidad_stock',
         'precio_unitario',
         'precio_costo',
         'categoria',
@@ -24,8 +27,21 @@ class Producto extends Model
     protected $casts = [
         'precio_unitario' => 'decimal:2',
         'precio_costo' => 'decimal:2',
+        'cantidad_stock' => 'integer',
         'activo' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        // Un producto nuevo tiene una fila de stock (en 0) en cada sede.
+        static::created(function (Producto $producto) {
+            $ahora = now();
+            DB::table('stock_sedes')->insertUsing(
+                ['producto_id', 'sede_id', 'cantidad_stock', 'created_at', 'updated_at'],
+                DB::table('sedes')->selectRaw('?, id, 0, ?, ?', [$producto->id, $ahora, $ahora])
+            );
+        });
+    }
 
     public function detalleVentas()
     {
@@ -37,26 +53,40 @@ class Producto extends Model
         return $this->hasMany(MovimientoStock::class);
     }
 
-    public function tieneStockSuficiente(int $cantidad): bool
+    public function stocks()
     {
-        return $this->cantidad_stock >= $cantidad;
+        return $this->hasMany(StockSede::class);
+    }
+
+    public function stockEn(int $sedeId): int
+    {
+        return (int) $this->stocks()->where('sede_id', $sedeId)->value('cantidad_stock');
     }
 
     /**
-     * Descuenta stock atómicamente. Lanza excepción si el resultado sería negativo.
-     * Siempre llamar dentro de una DB::transaction().
+     * Agrega el atributo cantidad_stock con las existencias de la sede indicada.
+     * Las columnas de productos deben calificarse (productos.nombre) en el resto de la consulta.
      */
-    public function descontarStock(int $cantidad): void
+    public function scopeConStockDe(Builder $query, int $sedeId): Builder
     {
-        if (! $this->tieneStockSuficiente($cantidad)) {
-            throw new \RuntimeException(
-                "Stock insuficiente para \"{$this->nombre}\". "
-                ."Disponible: {$this->cantidad_stock}, solicitado: {$cantidad}."
-            );
-        }
+        return $query
+            ->leftJoin('stock_sedes as stock_sede', function ($join) use ($sedeId) {
+                $join->on('stock_sede.producto_id', '=', 'productos.id')
+                    ->where('stock_sede.sede_id', '=', $sedeId);
+            })
+            ->select('productos.*')
+            ->selectRaw('COALESCE(stock_sede.cantidad_stock, 0) AS cantidad_stock');
+    }
 
-        // decrement() genera: UPDATE productos SET cantidad_stock = cantidad_stock - N WHERE id = ?
-        // Evita condiciones de carrera frente a actualizaciones concurrentes.
-        $this->decrement('cantidad_stock', $cantidad);
+    /** Requiere conStockDe(). */
+    public function scopeBajoStockMinimo(Builder $query): Builder
+    {
+        return $query->whereRaw('COALESCE(stock_sede.cantidad_stock, 0) <= productos.stock_minimo');
+    }
+
+    /** Requiere conStockDe(). */
+    public function scopeConExistencias(Builder $query): Builder
+    {
+        return $query->whereRaw('COALESCE(stock_sede.cantidad_stock, 0) > 0');
     }
 }

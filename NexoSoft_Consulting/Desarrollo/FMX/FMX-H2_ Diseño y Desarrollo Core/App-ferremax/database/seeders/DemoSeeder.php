@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Producto;
+use App\Models\Sede;
 use App\Models\User;
 use App\Models\Venta;
 use App\Services\VentaService;
@@ -21,7 +22,8 @@ class DemoSeeder extends Seeder
         $users = User::orderBy('id')->get();
         $productos = Producto::orderBy('id')->take(3)->get();
         foreach ($productos as $i => $p) {
-            $v = app(VentaService::class)->procesarVenta([['producto_id' => $p->id, 'cantidad' => $i + 1]], $users[$i % $users->count()]->id);
+            $u = $users[$i % $users->count()];
+            $v = app(VentaService::class)->procesarVenta([['producto_id' => $p->id, 'cantidad' => $i + 1]], $u->id, $u->sede_id ?? Sede::principal()->id);
             $fecha = now()->subDays($i);
             $v->update(['fecha_hora' => $fecha]);
             $v->factura->update(['fecha_emision' => $fecha]);

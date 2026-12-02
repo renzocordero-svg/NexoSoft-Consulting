@@ -11,6 +11,7 @@ class Venta extends Model
 
     protected $fillable = [
         'usuario_id',
+        'sede_id',
         'fecha_hora',
         'subtotal',
         'impuestos',
@@ -27,6 +28,11 @@ class Venta extends Model
     public function usuario()
     {
         return $this->belongsTo(User::class, 'usuario_id');
+    }
+
+    public function sede()
+    {
+        return $this->belongsTo(Sede::class);
     }
 
     public function detalles()

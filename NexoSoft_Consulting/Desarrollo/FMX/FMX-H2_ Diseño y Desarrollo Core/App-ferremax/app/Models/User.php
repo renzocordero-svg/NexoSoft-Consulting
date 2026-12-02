@@ -14,6 +14,7 @@ class User extends Authenticatable
         'nombre_usuario',
         'password',
         'rol',
+        'sede_id',
         'activo',
     ];
 
@@ -24,7 +25,13 @@ class User extends Authenticatable
 
     protected $casts = [
         'activo' => 'boolean',
+        'sede_id' => 'integer',
     ];
+
+    public function sede()
+    {
+        return $this->belongsTo(Sede::class);
+    }
 
     public function ventas()
     {
