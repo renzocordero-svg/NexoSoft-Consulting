@@ -48,6 +48,26 @@
                     @enderror
                 </div>
 
+                {{-- SC-002: sede en la que se trabajará durante la sesión --}}
+                <div class="mb-3">
+                    <label for="sede_id" class="form-label fw-semibold">
+                        <i class="bi bi-shop me-1"></i>Sede
+                    </label>
+                    <select id="sede_id" name="sede_id"
+                            class="form-select form-select-lg @error('sede_id') is-invalid @enderror" required>
+                        <option value="" disabled @selected(! old('sede_id') && $sedes->count() !== 1)>Selecciona tu sede…</option>
+                        @foreach($sedes as $sede)
+                            <option value="{{ $sede->id }}" @selected((string) old('sede_id') === (string) $sede->id || (! old('sede_id') && $sedes->count() === 1))>{{ $sede->nombre }}</option>
+                        @endforeach
+                    </select>
+                    @error('sede_id')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                    @if($sedes->isEmpty())
+                        <div class="form-text text-danger">No hay sedes habilitadas.</div>
+                    @endif
+                </div>
+
                 <div class="mb-4">
                     <label for="password" class="form-label fw-semibold">
                         <i class="bi bi-lock me-1"></i>Contraseña

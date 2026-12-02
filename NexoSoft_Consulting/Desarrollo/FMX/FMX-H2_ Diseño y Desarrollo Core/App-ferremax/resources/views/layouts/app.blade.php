@@ -31,6 +31,23 @@
     </a>
     @auth
     <div class="d-flex align-items-center gap-3">
+        {{-- SC-002: sede activa; el administrador puede cambiarla sin cerrar sesión --}}
+        @if($sedeActiva)
+            @if(auth()->user()->isAdmin() && $sedesDisponibles->count() > 1)
+                <form method="POST" action="{{ route('sede.cambiar') }}" class="m-0 d-flex align-items-center gap-1 d-print-none">
+                    @csrf
+                    <label for="sede_activa" class="text-light small mb-0"><i class="bi bi-shop"></i></label>
+                    <select id="sede_activa" name="sede_id" class="form-select form-select-sm" onchange="this.form.submit()" title="Sede de trabajo">
+                        @foreach($sedesDisponibles as $s)
+                            <option value="{{ $s->id }}" @selected($s->id === $sedeActiva->id)>{{ $s->nombre }}</option>
+                        @endforeach
+                    </select>
+                    <noscript><button class="btn btn-sm btn-outline-light">Cambiar</button></noscript>
+                </form>
+            @else
+                <span class="text-light small"><i class="bi bi-shop me-1"></i>{{ $sedeActiva->nombre }}</span>
+            @endif
+        @endif
         <span class="badge badge-rol-{{ auth()->user()->rol }} text-uppercase">
             {{ auth()->user()->rol }}
         </span>
@@ -76,6 +93,12 @@
                     <a class="nav-link {{ request()->routeIs('usuarios.*') ? 'active' : '' }}"
                        href="{{ \Illuminate\Support\Facades\Route::has('usuarios.index') ? route('usuarios.index') : '#' }}">
                         <i class="bi bi-people"></i> Usuarios
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('sedes.*') ? 'active' : '' }}"
+                       href="{{ \Illuminate\Support\Facades\Route::has('sedes.index') ? route('sedes.index') : '#' }}">
+                        <i class="bi bi-shop"></i> Sedes
                     </a>
                 </li>
                 <li class="nav-item">

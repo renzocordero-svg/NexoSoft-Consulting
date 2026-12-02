@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Sede;
+use App\Support\SedeActiva;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
@@ -18,7 +21,9 @@ class LoginController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return view('auth.login');
+        $sedes = Sede::activas()->get(['id', 'nombre']);
+
+        return view('auth.login', compact('sedes'));
     }
 
     public function login(Request $request)
@@ -26,6 +31,11 @@ class LoginController extends Controller
         $request->validate([
             'nombre_usuario' => ['required', 'string'],
             'password' => ['required', 'string'],
+            // SC-002: se inicia sesión en una sede activa.
+            'sede_id' => ['required', 'integer', Rule::exists('sedes', 'id')->where('activo', true)],
+        ], [
+            'sede_id.required' => 'Selecciona la sede en la que vas a trabajar.',
+            'sede_id.exists' => 'La sede seleccionada no está disponible.',
         ]);
 
         $this->checkRateLimit($request);
@@ -36,7 +46,8 @@ class LoginController extends Controller
             'activo' => true,
         ];
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        // Se validan las credenciales sin abrir sesión, para comprobar la sede antes de autenticar.
+        if (! Auth::validate($credentials)) {
             RateLimiter::hit($this->throttleKey($request), 300);
 
             $remaining = 3 - RateLimiter::attempts($this->throttleKey($request));
@@ -48,10 +59,22 @@ class LoginController extends Controller
             ]);
         }
 
-        RateLimiter::clear($this->throttleKey($request));
-        $request->session()->regenerate();
+        $user = Auth::getLastAttempted();
+        $sede = Sede::findOrFail($request->integer('sede_id'));
 
-        Log::info('Inicio de sesión', ['usuario_id' => Auth::id()]);
+        // El vendedor solo puede entrar a su sede; el administrador puede elegir cualquiera.
+        if (! $user->isAdmin() && $user->sede_id !== $sede->id) {
+            throw ValidationException::withMessages([
+                'sede_id' => 'Tu usuario no está asignado a la sede seleccionada.',
+            ]);
+        }
+
+        RateLimiter::clear($this->throttleKey($request));
+        Auth::login($user, $request->boolean('remember'));
+        $request->session()->regenerate();
+        SedeActiva::establecer($sede);
+
+        Log::info('Inicio de sesión', ['usuario_id' => Auth::id(), 'sede_id' => $sede->id]);
 
         return redirect()->intended(route('dashboard'));
     }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureActiveUser;
+use App\Http\Middleware\EnsureSedeActiva;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'active' => EnsureActiveUser::class,
             'role' => RoleMiddleware::class,
+            // SC-002: siempre después de 'active'
+            'sede' => EnsureSedeActiva::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
