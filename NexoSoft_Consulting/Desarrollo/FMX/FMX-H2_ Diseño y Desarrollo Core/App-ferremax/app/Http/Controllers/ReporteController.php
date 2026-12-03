@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Sede;
 use App\Models\User;
 use App\Services\ReporteService;
 use App\Support\FiltrosVentas;
@@ -22,6 +23,6 @@ class ReporteController extends Controller
             throw ValidationException::withMessages(['fecha_hasta' => 'Selecciona un rango válido de hasta 367 días.']);
         }
 
-        return view('reportes.index', array_merge($service->generar($filtros), ['filtros' => $filtros, 'usuarios' => User::orderBy('nombre_usuario')->get()]));
+        return view('reportes.index', array_merge($service->generar($filtros), ['filtros' => $filtros, 'usuarios' => User::orderBy('nombre_usuario')->get(), 'sedes' => Sede::orderBy('nombre')->get()]));
     }
 }

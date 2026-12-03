@@ -12,6 +12,7 @@
             <span class="badge {{ $user->isAdmin() ? 'bg-danger' : 'bg-primary' }} text-uppercase">
                 {{ $user->rol }}
             </span>
+            · Sede: <strong>{{ $sede->nombre }}</strong>
         </p>
     </div>
     <small class="text-muted">{{ now()->format('d/m/Y') }}</small>
@@ -144,6 +145,7 @@
     <h5 class="fw-semibold mb-3">
         <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
         Productos bajo stock mínimo
+        <small class="text-muted fw-normal">· {{ $sede->nombre }}</small>
     </h5>
     @if($bajoStock->isEmpty())
         <p class="text-muted">Todos los productos tienen stock suficiente.</p>
