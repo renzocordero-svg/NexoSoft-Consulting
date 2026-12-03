@@ -35,3 +35,9 @@ Se adelantó la validación por el nuevo plazo del 3 de diciembre a las 09:00 de
 | `php vendor/bin/phpunit --fail-on-warning --no-progress` | 31 pruebas aprobadas, 175 aserciones |
 
 Entorno de validación: Windows, PHP 8.4.28, PHPUnit 11.5.56 y SQLite de pruebas. RDF-008 y RDF-009 están cerrados con la [evidencia de la reprueba](Evidencias/20261130-CU06-Reprueba.md). La decisión de OBS-010 y la aprobación de la revisión cruzada están pendientes. Al momento de validar, todavía no había un PR para `erick-progress`. Su enlace se registrará tras publicar el material final.
+
+## Material de sustentación
+
+La sección del CU06 lista para revisión está en [FMX_PSF.pptx](../FMX_PSF.pptx). Se verificaron el archivo, sus capturas y las notas en PowerPoint y se comprobaron los seis pasos del guion en el navegador local. El ensayo técnico usó `26b8b3b` y datos de demostración de dos vendedores. Quedan pendientes la aprobación del equipo, la consolidación con otras secciones y la verificación en el equipo de la sustentación si se utiliza uno distinto.
+
+Para repetir la demostración, prepara en SQLite una venta de cada vendedor en fechas distintas. En el ensayo se usaron `FACT-000002` de `vendedor1` el 29/11 y `FACT-000004` de `vendedor2` el 28/11. Si el seeder genera otras fechas o correlativos, ajusta los rangos y números del guion a esos datos.
