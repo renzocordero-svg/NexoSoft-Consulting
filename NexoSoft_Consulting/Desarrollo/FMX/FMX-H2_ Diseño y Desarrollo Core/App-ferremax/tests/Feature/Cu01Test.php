@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Sede;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -15,11 +16,11 @@ class Cu01Test extends TestCase
         $this->usuario();
         $this->get('/login')->assertOk()->assertSee('FERRE');
         for ($i = 0; $i < 3; $i++) {
-            $this->post('/login', ['nombre_usuario' => 'admin', 'password' => 'error'])->assertSessionHasErrors('nombre_usuario');
+            $this->post('/login', ['nombre_usuario' => 'admin', 'password' => 'error', 'sede_id' => Sede::principal()->id])->assertSessionHasErrors('nombre_usuario');
         }
-        $this->post('/login', ['nombre_usuario' => 'admin', 'password' => 'admin123'])->assertSessionHasErrors('nombre_usuario');
+        $this->post('/login', ['nombre_usuario' => 'admin', 'password' => 'admin123', 'sede_id' => Sede::principal()->id])->assertSessionHasErrors('nombre_usuario');
         $this->travel(301)->seconds();
-        $this->post('/login', ['nombre_usuario' => 'admin', 'password' => 'admin123'])->assertRedirect('/');
+        $this->post('/login', ['nombre_usuario' => 'admin', 'password' => 'admin123', 'sede_id' => Sede::principal()->id])->assertRedirect('/');
         $this->assertAuthenticated();
     }
 
@@ -38,7 +39,7 @@ class Cu01Test extends TestCase
     {
         $u = $this->usuario();
         $u->update(['activo' => false]);
-        $this->post('/login', ['nombre_usuario' => 'admin', 'password' => 'admin123'])->assertSessionHasErrors();
+        $this->post('/login', ['nombre_usuario' => 'admin', 'password' => 'admin123', 'sede_id' => Sede::principal()->id])->assertSessionHasErrors();
         $this->actingAs($u)->get('/')->assertRedirect('/login');
     }
 

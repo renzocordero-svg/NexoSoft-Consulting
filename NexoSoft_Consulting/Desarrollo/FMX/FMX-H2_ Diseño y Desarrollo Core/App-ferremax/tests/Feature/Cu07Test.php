@@ -15,7 +15,7 @@ class Cu07Test extends TestCase
         $u = $this->usuario();
         $p = $this->producto();
         for ($i = 0; $i < 22; $i++) {
-            app(InventarioService::class)->mover($p->id, 'entrada', 1, 'compra', $u->id);
+            app(InventarioService::class)->mover($p->id, 'entrada', 1, 'compra', $u->id, $this->sede()->id);
         }
         $this->actingAs($u)->get('/movimientos?imprimir=1')->assertOk()->assertSee('22 movimiento(s)');
         $this->get('/movimientos?tipo=salida')->assertOk()->assertSee('No se encontraron movimientos');

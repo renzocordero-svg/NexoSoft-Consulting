@@ -17,7 +17,7 @@ class Cu04Test extends TestCase
         $this->assertDatabaseHas('ventas', ['subtotal' => 51.98, 'impuestos' => 9.36, 'total' => 61.34]);
         $this->assertDatabaseHas('facturas', ['numero_factura' => 'FACT-000001', 'total' => 61.34]);
         $this->assertDatabaseHas('detalle_ventas', ['costo_unitario_momento' => 15.50]);
-        $this->assertSame(8, $p->fresh()->cantidad_stock);
+        $this->assertSame(8, $this->stock($p));
         $this->assertDatabaseHas('movimiento_stocks', ['tipo' => 'salida', 'cantidad' => 2]);
     }
 
@@ -30,7 +30,7 @@ class Cu04Test extends TestCase
         foreach (['ventas', 'detalle_ventas', 'facturas', 'movimiento_stocks'] as $tabla) {
             $this->assertDatabaseCount($tabla, 0);
         }
-        $this->assertSame(10, $otro->fresh()->cantidad_stock);
+        $this->assertSame(10, $this->stock($otro));
     }
 
     public function test_rechaza_carrito_vacio_duplicado_y_producto_inactivo(): void

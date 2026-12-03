@@ -14,9 +14,9 @@ class Cu08Test extends TestCase
     {
         $u = $this->usuario();
         $this->actingAs($u);
-        $this->post('/usuarios', ['nombre_usuario' => 'nuevo', 'rol' => 'vendedor', 'activo' => 'on', 'password' => 'seguro123', 'password_confirmation' => 'seguro123'])->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('users', ['nombre_usuario' => 'nuevo', 'activo' => true]);
-        $this->put("/usuarios/{$u->id}", ['nombre_usuario' => 'admin', 'rol' => 'vendedor', 'activo' => 'on'])->assertSessionHas('error');
+        $this->post('/usuarios', ['nombre_usuario' => 'nuevo', 'rol' => 'vendedor', 'sede_id' => $this->sede()->id, 'activo' => 'on', 'password' => 'seguro123', 'password_confirmation' => 'seguro123'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('users', ['nombre_usuario' => 'nuevo', 'activo' => true, 'sede_id' => $this->sede()->id]);
+        $this->put("/usuarios/{$u->id}", ['nombre_usuario' => 'admin', 'rol' => 'vendedor', 'sede_id' => $this->sede()->id, 'activo' => 'on'])->assertSessionHas('error');
         $this->assertSame('admin', $u->fresh()->rol);
         $this->delete("/usuarios/{$u->id}")->assertSessionHas('error');
         $this->post('/usuarios', ['nombre_usuario' => 'malo', 'rol' => 'admin', 'password' => 'abcdefgh', 'password_confirmation' => 'abcdefgh'])->assertSessionHasErrors('password');
