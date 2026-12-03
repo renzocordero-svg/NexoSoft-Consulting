@@ -32,10 +32,9 @@ return [
     |
     */
 
-    // SC-17: 30 minutos de inactividad (CU2 3.2.2, RNF002) y sin sesión persistente al cerrar el navegador.
-    'lifetime' => (int) env('SESSION_LIFETIME', 30),
+    'lifetime' => (int) env('SESSION_LIFETIME', 120),
 
-    'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', true),
+    'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
     /*
     |--------------------------------------------------------------------------
