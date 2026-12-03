@@ -10,9 +10,9 @@
         <h3 class="fw-bold mb-0"><i class="bi bi-receipt me-2 text-success"></i>Historial de Ventas</h3>
         <p class="text-muted mb-0 small">
             @if(auth()->user()->isAdmin())
-                Todas las ventas registradas en el sistema.
+                Ventas de {{ $filtros['sede_id'] === 'todas' ? 'todas las sedes' : ($sedes->firstWhere('id', (int) $filtros['sede_id'])?->nombre ?? 'la sede activa') }}.
             @else
-                Tus ventas registradas.
+                Tus ventas registradas en esta sede.
             @endif
         </p>
     </div>

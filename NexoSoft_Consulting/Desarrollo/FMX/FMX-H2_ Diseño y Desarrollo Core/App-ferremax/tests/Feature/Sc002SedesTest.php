@@ -151,16 +151,39 @@ class Sc002SedesTest extends TestCase
         $this->vender($admin, $p, 1);           // FACT-000001, sede principal
         $this->vender($admin, $p, 2, $norte);   // FACT-000002, Sede Norte
 
-        $this->actingAs($admin)->get('/ventas')->assertSee('FACT-000001')->assertSee('FACT-000002');
+        // Por defecto, solo la sede activa (el admin sin sede entra a la principal).
+        $this->actingAs($admin)->get('/ventas')->assertOk()->assertSee('FACT-000001')->assertDontSee('FACT-000002');
         $this->get('/ventas?sede_id='.$norte->id)->assertOk()->assertSee('FACT-000002')->assertDontSee('FACT-000001');
+        $this->get('/ventas?sede_id=todas')->assertOk()->assertSee('FACT-000001')->assertSee('FACT-000002');
 
-        $this->assertSame(2, $this->get('/reportes')->viewData('resumen')['numero_ventas']);
+        $this->assertSame(1, $this->get('/reportes')->viewData('resumen')['numero_ventas']);
+        $this->assertSame(2, $this->get('/reportes?sede_id=todas')->assertSee('Todas las sedes')->viewData('resumen')['numero_ventas']);
         $resumen = $this->get('/reportes?sede_id='.$norte->id)->assertOk()->assertSee('Sede Norte')->viewData('resumen');
         $this->assertSame(1, $resumen['numero_ventas']);
         $this->assertSame(61.34, $resumen['ingresos']);
 
+        // Sede Norte: entrada + salida por venta. Principal: entrada inicial no registrada por el helper + venta.
         $this->get('/movimientos?sede_id='.$norte->id)->assertOk()->assertSee('de 2 movimiento(s)', false);
+        $this->get('/movimientos')->assertOk()->assertSee('de 1 movimiento(s)', false);
+        $this->get('/movimientos?sede_id=todas')->assertOk()->assertSee('de 3 movimiento(s)', false);
         $this->get('/ventas?sede_id=999')->assertSessionHasErrors('sede_id');
+    }
+
+    public function test_vendedor_solo_ve_ventas_y_facturas_de_su_sede_activa(): void
+    {
+        $norte = $this->sede('Sede Norte');
+        $p = $this->producto(['cantidad_stock' => 10]);
+        $vendedor = $this->usuario('vendedor', 'vendedor1');
+        $venta = $this->vender($vendedor, $p);   // FACT-000001 en la sede principal
+
+        // No puede pedir "todas" ni otra sede: siempre se le aplica su sede activa.
+        $this->actingAs($vendedor)->get('/ventas?sede_id=todas')->assertOk()->assertSee('FACT-000001');
+        $this->get("/ventas/{$venta->id}")->assertOk();
+
+        // Si lo reasignan a otra sede, deja de ver las ventas y facturas de la anterior.
+        $vendedor->update(['sede_id' => $norte->id]);
+        $this->get('/ventas?sede_id=todas')->assertOk()->assertDontSee('FACT-000001');
+        $this->get("/ventas/{$venta->id}")->assertForbidden();
     }
 
     public function test_gestion_de_sedes_y_asignacion_de_vendedores(): void

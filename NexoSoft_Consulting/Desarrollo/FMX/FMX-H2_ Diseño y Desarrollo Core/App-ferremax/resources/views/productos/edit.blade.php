@@ -184,7 +184,7 @@
             {{-- ── Historial rápido ─────────────────────────────────────── --}}
             @if($movimientos->isNotEmpty())
             <h6 class="text-uppercase text-muted fw-semibold mb-3 border-bottom pb-2">
-                <i class="bi bi-clock-history me-1"></i>Últimos movimientos
+                <i class="bi bi-clock-history me-1"></i>Últimos movimientos en {{ $sede->nombre }}
             </h6>
             <div class="table-responsive mb-4">
                 <table class="table table-sm table-bordered">

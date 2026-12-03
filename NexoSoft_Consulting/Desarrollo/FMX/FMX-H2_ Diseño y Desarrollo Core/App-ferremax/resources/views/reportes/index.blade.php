@@ -12,7 +12,7 @@
         <h3 class="fw-bold mb-0"><i class="bi bi-bar-chart-line me-2 text-warning"></i>Reportes</h3>
         <p class="text-muted mb-0 small">
             Del {{ $filtros['fecha_desde'] }} al {{ $filtros['fecha_hasta'] }}
-            · {{ ($filtros['sede_id'] ?? null) ? $sedes->firstWhere('id', (int) $filtros['sede_id'])?->nombre : 'Todas las sedes' }}
+            · {{ $filtros['sede_id'] === 'todas' ? 'Todas las sedes' : $sedes->firstWhere('id', (int) $filtros['sede_id'])?->nombre }}
             · Solo administradores
         </p>
     </div>

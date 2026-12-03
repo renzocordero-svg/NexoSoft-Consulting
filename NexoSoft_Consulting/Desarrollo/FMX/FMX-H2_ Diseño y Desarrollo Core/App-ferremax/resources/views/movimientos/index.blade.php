@@ -41,7 +41,7 @@
             <div class="col-md-2">
                 <label class="form-label mb-1 small fw-semibold text-muted">Sede</label>
                 <select name="sede_id" class="form-select">
-                    <option value="">Todas</option>
+                    <option value="todas" {{ ($filtros['sede_id'] ?? null) === 'todas' ? 'selected' : '' }}>Todas las sedes</option>
                     @foreach($sedes as $s)
                         <option value="{{ $s->id }}" {{ (string) ($filtros['sede_id'] ?? '') === (string) $s->id ? 'selected' : '' }}>
                             {{ $s->nombre }}
@@ -63,7 +63,7 @@
                 </button>
             </div>
             <div class="col-md-1">
-                @if(array_filter($filtros))
+                @if(array_filter(\Illuminate\Support\Arr::except($filtros, 'sede_id')))
                     <a href="{{ route('movimientos.index') }}" class="btn btn-outline-secondary w-100" title="Limpiar filtros">
                         <i class="bi bi-x-circle"></i>
                     </a>
@@ -81,7 +81,7 @@
             <div class="text-center py-5 text-muted">
                 <i class="bi bi-inbox" style="font-size:3rem;"></i>
                 <p class="mt-3 mb-0">
-                    @if(array_filter($filtros))
+                    @if(array_filter(\Illuminate\Support\Arr::except($filtros, 'sede_id')))
                         No se encontraron movimientos con esos filtros.
                     @else
                         Aún no hay movimientos de stock registrados.

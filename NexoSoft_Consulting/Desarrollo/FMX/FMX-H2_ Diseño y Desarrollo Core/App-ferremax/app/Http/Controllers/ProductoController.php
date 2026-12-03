@@ -76,7 +76,7 @@ class ProductoController extends Controller
         $sede = SedeActiva::get();
         $stockSede = $producto->stockEn($sede->id);
         $stocksPorSede = $producto->stocks()->with('sede')->get()->sortBy('sede.nombre');
-        $movimientos = $producto->movimientosStock()->with(['usuario', 'sede'])->latest('fecha_hora')->latest('id')->take(5)->get();
+        $movimientos = $producto->movimientosStock()->where('sede_id', $sede->id)->with(['usuario', 'sede'])->latest('fecha_hora')->latest('id')->take(5)->get();
 
         return view('productos.edit', compact('producto', 'sede', 'stockSede', 'stocksPorSede', 'movimientos'));
     }
