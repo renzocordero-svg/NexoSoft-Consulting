@@ -34,12 +34,12 @@ php artisan serve
 
 No vuelvas a generar la clave de una instalación que ya funciona: el lanzador solo la genera cuando está vacía.
 
-| Usuario | Contraseña | Rol |
-|---|---|---|
-| admin | admin123 | Administrador |
-| vendedor1 | vendedor123 | Vendedor |
+| Usuario | Contraseña | Rol | Sede |
+|---|---|---|---|
+| admin | admin123 | Administrador | Cualquiera |
+| vendedor1 | vendedor123 | Vendedor | Sede Principal |
 
-Las cuentas y cinco productos iniciales se crean de forma idempotente; los seeders no restablecen contraseñas ni stock existentes. Para ver datos en reportes, registra ventas. Alternativamente, sobre una instalación de demostración sin ventas: `php artisan db:seed --class=DemoSeeder`. Este seeder crea tres ventas de ejemplo y descuenta sus existencias; se omite si ya hay ventas.
+Las cuentas, las sedes «Sede Principal» y «Sede Norte» y cinco productos iniciales se crean de forma idempotente; los seeders no restablecen contraseñas ni stock existentes. El stock inicial se carga en la Sede Principal. Para ver datos en reportes, registra ventas. Alternativamente, sobre una instalación de demostración sin ventas: `php artisan db:seed --class=DemoSeeder`. Este seeder crea tres ventas de ejemplo y descuenta sus existencias; se omite si ya hay ventas.
 
 ## Funcionalidades
 
@@ -52,6 +52,15 @@ Las cuentas y cinco productos iniciales se crean de forma idempotente; los seede
 - CU7: bitácora de stock con filtros y vista de impresión de todos los resultados filtrados.
 - CU8: usuarios con baja lógica, contraseña de ocho caracteres y un número, protección contra autodesactivación/degradación y cambio de contraseña propia.
 - CU9: ingresos, margen histórico sin IGV, ventas, ticket promedio, gráficos y rankings del período y vendedor seleccionados. Los menos vendidos excluyen productos sin ventas, como establece el diseño original.
+
+### SC-002: login por sede y operación multisede
+
+- El inicio de sesión pide la sede. El vendedor solo puede entrar a su sede asignada; el administrador elige cualquiera y puede cambiarla desde la barra superior sin cerrar sesión.
+- El stock se lleva por sede (`stock_sedes`, una fila por producto y sede). Productos, movimientos de stock, nueva venta y el aviso de stock mínimo trabajan sobre la sede activa. Cada venta y movimiento guarda su sede.
+- Historial de ventas, reportes y bitácora de stock muestran todas las sedes por defecto y se pueden filtrar por sede. La factura muestra la sede y su dirección.
+- Menú «Sedes» (solo administrador): alta, edición y baja lógica. Siempre queda al menos una sede activa. Los vendedores de una sede desactivada pierden el acceso hasta que se los reasigne.
+- La numeración de facturas sigue siendo única y correlativa para toda la ferretería (no por sede).
+- Migración de instalaciones existentes: se crea «Sede Principal», el stock actual pasa a esa sede y la columna `productos.cantidad_stock` se elimina. Las ventas, los movimientos y los vendedores existentes también se asignan a esa sede. El rollback devuelve a `productos` la suma del stock de todas las sedes.
 
 Se conserva el símbolo `$` de las capturas. Se usa la etiqueta IGV de las especificaciones. Las opciones «Guardar PDF» usan el diálogo de impresión del navegador, seleccionando «Guardar como PDF»; no generan un PDF fiscal ni una descarga automática desde el servidor.
 
