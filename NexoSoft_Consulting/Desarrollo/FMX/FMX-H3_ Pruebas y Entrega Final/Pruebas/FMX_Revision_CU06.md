@@ -24,3 +24,14 @@ Ejecuta `php artisan test --filter=Cu06Test --fail-on-warning` y `php artisan te
 La revisión cruzada está pendiente. En GitHub no hay comentarios sobre los commits publicados ni un PR asociado a `erick-progress`. Quedan pendientes la devolución del revisor y la decisión del equipo sobre la columna Vendedor (OBS-010).
 
 `develop` avanzó a `dc65fa3` y retiró el README general de Pruebas al incorporar la Línea Base 3. La guía del CU06 queda en este archivo para conservar los pasos de revisión y sus referencias a las evidencias de Desarrollo. La sincronización con la base actual se comprobará al validar la entrega.
+
+## Validación final del 2 de diciembre de 2026
+
+Se adelantó la validación por el nuevo plazo del 3 de diciembre a las 09:00 de Lima. La entrega incorpora `origin/develop` en `dc65fa39af9a59ba9de3b7e6c5dcdeea4e9b0db6`. Se comprobó que los archivos versionados de App-ferremax coinciden con el árbol de la integración y que el código del CU06 corresponde a la corrección `36db8a5764f4b459df16705599a641bdb4dbc3f7`.
+
+| Comprobación | Resultado |
+| --- | --- |
+| `php artisan test --filter='Cu06Test\|Cu09Test' --fail-on-warning` | 8 pruebas aprobadas, 57 aserciones |
+| `php vendor/bin/phpunit --fail-on-warning --no-progress` | 31 pruebas aprobadas, 175 aserciones |
+
+Entorno de validación: Windows, PHP 8.4.28, PHPUnit 11.5.56 y SQLite de pruebas. RDF-008 y RDF-009 están cerrados con la [evidencia de la reprueba](Evidencias/20261130-CU06-Reprueba.md). La decisión de OBS-010 y la aprobación de la revisión cruzada están pendientes. Al momento de validar, todavía no había un PR para `erick-progress`. Su enlace se registrará tras publicar el material final.
