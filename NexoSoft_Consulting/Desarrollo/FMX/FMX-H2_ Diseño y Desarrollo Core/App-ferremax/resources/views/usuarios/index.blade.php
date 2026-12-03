@@ -70,6 +70,7 @@
                             <th>#</th>
                             <th>Nombre de usuario</th>
                             <th class="text-center">Rol</th>
+                            <th>Sede</th>
                             <th class="text-center">Estado</th>
                             <th>Fecha de creación</th>
                             <th class="text-center">Acciones</th>
@@ -89,6 +90,10 @@
                                 <span class="badge badge-rol-{{ $usuario->rol }} text-uppercase">
                                     {{ $usuario->rol }}
                                 </span>
+                            </td>
+                            <td>
+                                {{ $usuario->sede->nombre ?? ($usuario->isAdmin() ? 'Todas' : '—') }}
+                                @if($usuario->sede && ! $usuario->sede->activo)<span class="badge bg-secondary ms-1">Inactiva</span>@endif
                             </td>
                             <td class="text-center">
                                 @if($usuario->activo)

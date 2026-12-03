@@ -29,6 +29,8 @@ class UsuarioRequest extends FormRequest
             ],
             'password' => [$esCreacion ? 'required' : 'nullable', 'string', 'min:8', 'regex:/[0-9]/', 'confirmed'],
             'rol' => ['required', Rule::in(['admin', 'vendedor'])],
+            // SC-002: el vendedor debe pertenecer a una sede activa; para el administrador es su sede predeterminada (opcional).
+            'sede_id' => [Rule::requiredIf(fn () => $this->input('rol') === 'vendedor'), 'nullable', 'integer', Rule::exists('sedes', 'id')->where('activo', true)],
             'activo' => ['sometimes', 'boolean'],
         ];
     }
@@ -43,6 +45,8 @@ class UsuarioRequest extends FormRequest
             'password.confirmed' => 'La confirmación de la contraseña no coincide.',
             'rol.required' => 'Debes seleccionar un rol.',
             'rol.in' => 'El rol debe ser administrador o vendedor.',
+            'sede_id.required' => 'Debes asignar una sede al vendedor.',
+            'sede_id.exists' => 'La sede seleccionada no está activa.',
         ];
     }
 }

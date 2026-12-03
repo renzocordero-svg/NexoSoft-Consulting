@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UsuarioRequest;
+use App\Models\Sede;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +16,7 @@ class UsuarioController extends Controller
     {
         $buscar = $request->input('buscar', '');
 
-        $usuarios = User::when($buscar, function ($query) use ($buscar) {
+        $usuarios = User::with('sede')->when($buscar, function ($query) use ($buscar) {
             $query->where('nombre_usuario', 'like', "%{$buscar}%");
         })
             ->orderBy('nombre_usuario')
@@ -27,7 +28,9 @@ class UsuarioController extends Controller
 
     public function create()
     {
-        return view('usuarios.create');
+        $sedes = Sede::activas()->get();
+
+        return view('usuarios.create', compact('sedes'));
     }
 
     // RF-26: Crear usuario con contraseña hasheada
@@ -36,6 +39,7 @@ class UsuarioController extends Controller
         $datos = $request->validated();
         $datos['password'] = Hash::make($datos['password']);
         $datos['activo'] = $request->boolean('activo');
+        $datos['sede_id'] = $datos['sede_id'] ?? null;
 
         User::create($datos);
 
@@ -45,7 +49,9 @@ class UsuarioController extends Controller
 
     public function edit(User $usuario)
     {
-        return view('usuarios.edit', compact('usuario'));
+        $sedes = Sede::activas()->get();
+
+        return view('usuarios.edit', compact('usuario', 'sedes'));
     }
 
     // Editar rol y, opcionalmente, la contraseña
@@ -60,6 +66,7 @@ class UsuarioController extends Controller
         }
 
         $datos['activo'] = $request->boolean('activo');
+        $datos['sede_id'] = $datos['sede_id'] ?? null;
 
         // Un administrador no puede desactivarse a sí mismo desde el formulario.
         if ($usuario->id === Auth::id() && (! $datos['activo'] || $datos['rol'] !== 'admin')) {

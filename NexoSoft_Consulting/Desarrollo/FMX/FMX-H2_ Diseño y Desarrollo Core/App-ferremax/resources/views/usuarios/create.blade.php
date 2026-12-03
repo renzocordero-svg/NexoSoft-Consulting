@@ -45,6 +45,18 @@
                     </select>
                     @error('rol')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
+
+                <div class="col-md-8">
+                    <label for="sede_id" class="form-label fw-semibold">Sede</label>
+                    <select id="sede_id" name="sede_id" class="form-select @error('sede_id') is-invalid @enderror">
+                        <option value="">Sin sede predeterminada (solo administradores)</option>
+                        @foreach($sedes as $sede)
+                            <option value="{{ $sede->id }}" @selected((string) old('sede_id') === (string) $sede->id)>{{ $sede->nombre }}</option>
+                        @endforeach
+                    </select>
+                    @error('sede_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="form-text">Obligatoria para vendedores: solo podrán iniciar sesión en esta sede. El administrador puede entrar a cualquier sede.</div>
+                </div>
             </div>
 
             <h6 class="text-uppercase text-muted fw-semibold mb-3 border-bottom pb-2">
