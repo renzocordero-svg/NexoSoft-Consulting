@@ -26,13 +26,25 @@
                     <option value="salida" {{ ($filtros['tipo'] ?? '') === 'salida' ? 'selected' : '' }}>Salida</option>
                 </select>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-2">
                 <label class="form-label mb-1 small fw-semibold text-muted">Producto</label>
                 <select name="producto_id" class="form-select">
                     <option value="">Todos</option>
                     @foreach($productos as $producto)
                         <option value="{{ $producto->id }}" {{ (string) ($filtros['producto_id'] ?? '') === (string) $producto->id ? 'selected' : '' }}>
                             {{ $producto->nombre }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            {{-- SC-002 --}}
+            <div class="col-md-2">
+                <label class="form-label mb-1 small fw-semibold text-muted">Sede</label>
+                <select name="sede_id" class="form-select">
+                    <option value="">Todas</option>
+                    @foreach($sedes as $s)
+                        <option value="{{ $s->id }}" {{ (string) ($filtros['sede_id'] ?? '') === (string) $s->id ? 'selected' : '' }}>
+                            {{ $s->nombre }}
                         </option>
                     @endforeach
                 </select>
@@ -83,6 +95,7 @@
                         <tr>
                             <th>Fecha y hora</th>
                             <th>Producto</th>
+                            <th>Sede</th>
                             <th class="text-center">Tipo</th>
                             <th class="text-center">Cantidad</th>
                             <th>Motivo</th>
@@ -97,6 +110,7 @@
                                 <small class="text-muted">{{ $mov->fecha_hora->format('H:i') }}</small>
                             </td>
                             <td>{{ $mov->producto->nombre ?? '—' }}</td>
+                            <td>{{ $mov->sede->nombre ?? '—' }}</td>
                             <td class="text-center">
                                 <span class="badge {{ $mov->tipo === 'entrada' ? 'bg-success' : 'bg-danger' }}">
                                     <i class="bi bi-arrow-{{ $mov->tipo === 'entrada' ? 'down' : 'up' }}-circle me-1"></i>

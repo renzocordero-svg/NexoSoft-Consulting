@@ -10,17 +10,17 @@
     </a>
     <div>
         <h3 class="fw-bold mb-0">Editar Producto</h3>
-        <p class="text-muted mb-0 small">RF-06 · Si modificas la cantidad de stock, se registrará un movimiento de ajuste.</p>
+        <p class="text-muted mb-0 small">RF-06 · El stock se modifica con movimientos de entrada o salida en la sede activa.</p>
     </div>
 </div>
 
 {{-- Alerta de stock bajo ─ RF-09/RF-20 --}}
-@if($producto->cantidad_stock <= $producto->stock_minimo && $producto->activo)
+@if($stockSede <= $producto->stock_minimo && $producto->activo)
 <div class="alert alert-warning d-flex align-items-center gap-2 mb-4" role="alert">
     <i class="bi bi-exclamation-triangle-fill fs-5"></i>
     <div>
         <strong>Stock bajo mínimo:</strong>
-        Este producto tiene <strong>{{ $producto->cantidad_stock }}</strong> unidades,
+        Este producto tiene <strong>{{ $stockSede }}</strong> unidades en {{ $sede->nombre }},
         por debajo del mínimo establecido de <strong>{{ $producto->stock_minimo }}</strong>.
         Considera realizar una compra.
     </div>
@@ -112,16 +112,14 @@
 
                 <div class="col-md-3">
                     <label for="cantidad_stock" class="form-label fw-semibold">
-                        Cantidad en stock <span class="text-danger">*</span>
+                        Stock en la sede
                     </label>
                     <input type="number" id="cantidad_stock" readonly aria-readonly="true"
                            class="form-control @error('cantidad_stock') is-invalid @enderror"
-                           value="{{ old('cantidad_stock', $producto->cantidad_stock) }}"
-                           min="0" required>
+                           value="{{ $stockSede }}">
                     @error('cantidad_stock')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     <div class="form-text">
-                        Valor actual: <strong>{{ $producto->cantidad_stock }}</strong>.
-                        Registra entradas o salidas con el formulario de movimientos.
+                        {{ $sede->nombre }}. Registra entradas o salidas con el formulario de movimientos.
                     </div>
                 </div>
 
@@ -151,8 +149,40 @@
                 <div class="form-text">Los productos inactivos no aparecen al registrar ventas.</div>
             </div>
 
+            {{-- ── SC-002: stock en cada sede ───────────────────────────── --}}
+            <h6 class="text-uppercase text-muted fw-semibold mb-3 border-bottom pb-2">
+                <i class="bi bi-shop me-1"></i>Stock por sede
+            </h6>
+            <div class="table-responsive mb-4">
+                <table class="table table-sm table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sede</th>
+                            <th class="text-center">Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($stocksPorSede as $stock)
+                        <tr class="{{ $stock->sede_id === $sede->id ? 'table-primary' : '' }}">
+                            <td>
+                                {{ $stock->sede->nombre }}
+                                @unless($stock->sede->activo)<span class="badge bg-secondary ms-1">Inactiva</span>@endunless
+                            </td>
+                            <td class="text-center fw-semibold {{ $stock->cantidad_stock <= $producto->stock_minimo ? 'text-warning' : '' }}">{{ $stock->cantidad_stock }}</td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th>Total</th>
+                            <th class="text-center">{{ $stocksPorSede->sum('cantidad_stock') }}</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
             {{-- ── Historial rápido ─────────────────────────────────────── --}}
-            @if($producto->movimientosStock()->exists())
+            @if($movimientos->isNotEmpty())
             <h6 class="text-uppercase text-muted fw-semibold mb-3 border-bottom pb-2">
                 <i class="bi bi-clock-history me-1"></i>Últimos movimientos
             </h6>
@@ -164,11 +194,12 @@
                             <th>Tipo</th>
                             <th>Motivo</th>
                             <th class="text-center">Cantidad</th>
+                            <th>Sede</th>
                             <th>Usuario</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($producto->movimientosStock()->with('usuario')->latest('fecha_hora')->take(5)->get() as $mov)
+                        @foreach($movimientos as $mov)
                         <tr>
                             <td class="small text-muted">{{ $mov->fecha_hora->format('d/m/Y H:i') }}</td>
                             <td>
@@ -178,6 +209,7 @@
                             </td>
                             <td class="small">{{ ucfirst($mov->motivo) }}</td>
                             <td class="text-center fw-semibold">{{ $mov->cantidad }}</td>
+                            <td class="small">{{ $mov->sede->nombre ?? '—' }}</td>
                             <td class="small">{{ $mov->usuario->nombre_usuario ?? '—' }}</td>
                         </tr>
                         @endforeach
@@ -201,7 +233,7 @@
 </div>
 
 <form method="POST" action="{{ route('productos.stock',$producto) }}" class="card border-0 shadow-sm p-4 mt-4">@csrf
-<h5>Registrar movimiento de stock</h5><div class="row g-3">
+<h5>Registrar movimiento de stock en {{ $sede->nombre }}</h5><div class="row g-3">
 <div class="col-md-3"><label class="form-label" for="tipo">Tipo</label><select id="tipo" name="tipo" class="form-select"><option value="entrada">Entrada</option><option value="salida">Salida</option></select></div>
 <div class="col-md-3"><label class="form-label" for="cantidad">Cantidad</label><input id="cantidad" name="cantidad" type="number" min="1" max="999999" class="form-control" required></div>
 <div class="col-md-3"><label class="form-label" for="motivo">Motivo</label><select id="motivo" name="motivo" class="form-select"><option value="compra">Compra</option><option value="ajuste">Ajuste</option></select></div>

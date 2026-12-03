@@ -21,7 +21,7 @@
     </a>
     <div>
         <h3 class="fw-bold mb-0"><i class="bi bi-cart3 me-2 text-primary"></i>Nueva Venta</h3>
-        <p class="text-muted mb-0 small">Selecciona productos y confirma para generar la factura.</p>
+        <p class="text-muted mb-0 small">Sede <strong>{{ $sede->nombre }}</strong> · Selecciona productos y confirma para generar la factura.</p>
     </div>
 </div>
 
@@ -56,7 +56,7 @@
                 @if($productos->isEmpty())
                     <div class="text-center py-5 text-muted">
                         <i class="bi bi-exclamation-circle" style="font-size:2rem;"></i>
-                        <p class="mt-2">No hay productos con stock disponible.</p>
+                        <p class="mt-2">No hay productos con stock disponible en esta sede.</p>
                     </div>
                 @else
                 <div id="catalogoProductos">

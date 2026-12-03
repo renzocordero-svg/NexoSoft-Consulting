@@ -10,7 +10,7 @@
     </a>
     <div>
         <h3 class="fw-bold mb-0">Nuevo Producto</h3>
-        <p class="text-muted mb-0 small">La cantidad inicial generará un movimiento de entrada automático.</p>
+        <p class="text-muted mb-0 small">La cantidad inicial ingresa a <strong>{{ $sede->nombre }}</strong> y generará un movimiento de entrada automático. En las demás sedes el producto empieza con stock 0.</p>
     </div>
 </div>
 
@@ -104,7 +104,7 @@
 
                 <div class="col-md-3">
                     <label for="cantidad_stock" class="form-label fw-semibold">
-                        Cantidad inicial <span class="text-danger">*</span>
+                        Cantidad inicial en la sede <span class="text-danger">*</span>
                     </label>
                     <input type="number" id="cantidad_stock" name="cantidad_stock"
                            class="form-control @error('cantidad_stock') is-invalid @enderror"

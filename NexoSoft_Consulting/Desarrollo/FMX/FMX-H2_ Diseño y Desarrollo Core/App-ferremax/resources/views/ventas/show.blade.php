@@ -99,6 +99,9 @@
             <p class="text-muted small mb-1 fw-semibold text-uppercase">Vendedor</p>
             <p class="mb-0 fw-semibold">{{ $venta->usuario->nombre_usuario }}</p>
             <p class="text-muted small mb-0">{{ ucfirst($venta->usuario->rol) }}</p>
+            <p class="text-muted small mb-1 fw-semibold text-uppercase mt-3">Sede</p>
+            <p class="mb-0 fw-semibold">{{ $venta->sede->nombre }}</p>
+            @if($venta->sede->direccion)<p class="text-muted small mb-0">{{ $venta->sede->direccion }}</p>@endif
         </div>
         <div class="col-6 text-end">
             <p class="text-muted small mb-1 fw-semibold text-uppercase">Fecha de venta</p>

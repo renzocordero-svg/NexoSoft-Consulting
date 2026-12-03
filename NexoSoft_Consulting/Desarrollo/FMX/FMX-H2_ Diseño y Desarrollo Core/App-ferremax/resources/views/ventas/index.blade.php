@@ -40,6 +40,7 @@
                             <th>Fecha y hora</th>
                             @if(auth()->user()->isAdmin())
                                 <th>Vendedor</th>
+                                <th>Sede</th>
                             @endif
                             <th class="text-center">Ítems</th>
                             <th class="text-end">Subtotal</th>
@@ -60,6 +61,7 @@
                             </td>
                             @if(auth()->user()->isAdmin())
                                 <td>{{ $venta->usuario->nombre_usuario ?? '—' }}</td>
+                                <td>{{ $venta->sede->nombre ?? '—' }}</td>
                             @endif
                             <td class="text-center">
                                 <span class="badge bg-secondary">{{ $venta->detalles_count }}</span>

@@ -9,7 +9,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h3 class="fw-bold mb-0"><i class="bi bi-box-seam me-2 text-warning"></i>Productos</h3>
-        <p class="text-muted mb-0 small">Gestión de inventario · Solo administradores</p>
+        <p class="text-muted mb-0 small">Gestión de inventario · Stock de <strong>{{ $sede->nombre }}</strong> · Solo administradores</p>
     </div>
     <a href="{{ route('productos.create') }}" class="btn btn-warning fw-semibold">
         <i class="bi bi-plus-circle me-1"></i>Nuevo producto
@@ -78,7 +78,7 @@
                             <th>Proveedor</th>
                             <th>Categoría</th>
                             <th class="text-end">Precio</th>
-                            <th class="text-center">Stock</th>
+                            <th class="text-center" title="Stock en la sede activa">Stock sede</th>
                             <th class="text-center">Mín.</th>
                             <th>Ubicación</th>
                             <th class="text-center">Estado</th>

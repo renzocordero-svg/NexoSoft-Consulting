@@ -6,6 +6,7 @@ use App\Http\Requests\VentaRequest;
 use App\Models\Producto;
 use App\Models\Venta;
 use App\Services\VentaService;
+use App\Support\SedeActiva;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,15 +15,18 @@ class VentaController extends Controller
     public function __construct(private VentaService $ventaService) {}
 
     // RF-10: Pantalla de nueva venta con catálogo de productos activos
+    // SC-002: solo se ofrecen productos con existencias en la sede activa.
     public function create()
     {
-        $productos = Producto::where('activo', true)
-            ->where('cantidad_stock', '>', 0)
-            ->orderBy('categoria')
-            ->orderBy('nombre')
+        $sede = SedeActiva::get();
+        $productos = Producto::conStockDe($sede->id)
+            ->where('productos.activo', true)
+            ->conExistencias()
+            ->orderBy('productos.categoria')
+            ->orderBy('productos.nombre')
             ->get();
 
-        return view('ventas.create', compact('productos'));
+        return view('ventas.create', compact('productos', 'sede'));
     }
 
     // RF-11, RF-12, RF-13, RF-16: Procesar la venta completa
@@ -31,7 +35,8 @@ class VentaController extends Controller
         try {
             $venta = $this->ventaService->procesarVenta(
                 $request->input('items'),
-                Auth::id()
+                Auth::id(),
+                SedeActiva::id()
             );
 
             return redirect()
