@@ -26,7 +26,7 @@
         @if($ventas->isEmpty())
             <div class="text-center py-5 text-muted">
                 <i class="bi bi-receipt" style="font-size:3rem;"></i>
-                <p class="mt-3 mb-0">No se encontraron ventas</p>
+                <p class="mt-3 mb-0">No hay ventas registradas aún.</p>
                 <a href="{{ route('ventas.create') }}" class="btn btn-success btn-sm mt-3">
                     Registrar primera venta
                 </a>
