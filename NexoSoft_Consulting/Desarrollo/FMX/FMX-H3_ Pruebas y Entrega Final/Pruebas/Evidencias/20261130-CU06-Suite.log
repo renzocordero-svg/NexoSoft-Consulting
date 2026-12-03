@@ -1,0 +1,57 @@
+PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                                                            0.01s
+
+   PASS  Tests\Feature\Cu01Test
+  ✓ login y bloqueo por tres intentos                                                                            2.63s
+  ✓ dashboard y permisos                                                                                         0.36s
+  ✓ cuenta inactiva no puede acceder                                                                             0.25s
+  ✓ todas las vistas disponibles renderizan                                                                      2.83s
+
+   PASS  Tests\Feature\Cu02Test
+  ✓ cierre de sesion                                                                                             0.09s
+  ✓ logout no acepta get                                                                                         0.26s
+
+   PASS  Tests\Feature\Cu03Test
+  ✓ alta valida checkbox y movimiento inicial                                                                    0.30s
+  ✓ ajuste no permite stock negativo y audita entrada                                                            0.08s
+  ✓ edicion no sobrescribe stock y rechaza duplicado                                                             0.06s
+  ✓ desactivar producto con movimientos preserva historial                                                       0.02s
+
+   PASS  Tests\Feature\Cu04Test
+  ✓ venta atomica con igv factura y costo historico                                                              0.03s
+  ✓ stock insuficiente no deja venta parcial                                                                     0.03s
+  ✓ rechaza carrito vacio duplicado y producto inactivo                                                          0.10s
+  ✓ correlativos para productos distintos                                                                        0.04s
+
+   PASS  Tests\Feature\Cu05Test
+  ✓ factura restringida al dueno o administrador                                                                 0.32s
+
+   PASS  Tests\Feature\Cu06Test
+  ✓ historial muestra el mensaje vacio y oculta la tabla                                                         0.08s
+  ✓ historial muestra el error junto a hasta y permite corregir el rango                                         0.07s
+  ✓ historial filtra por vendedor sin permitir suplantacion                                                      0.05s
+  ✓ historial busca por numero de factura                                                                        0.12s
+  ✓ sin numero de factura el historial y los reportes no cambian                                                 0.07s
+  ✓ vendedor no ve facturas ajenas aunque busque su numero                                                       0.06s
+
+   PASS  Tests\Feature\Cu07Test
+  ✓ movimientos filtrados y exportacion completa                                                                 0.07s
+
+   PASS  Tests\Feature\Cu08Test
+  ✓ usuario validacion y autoproteccion                                                                          0.05s
+  ✓ cambio contrasena y desactivacion                                                                            0.07s
+
+   PASS  Tests\Feature\Cu09Test
+  ✓ reportes sqlite ganancia historica y filtros                                                                 0.10s
+  ✓ reportes sin ventas                                                                                          0.03s
+
+   PASS  Tests\Feature\DashboardTest
+  ✓ admin ve productos bajo stock minimo                                                                         0.02s
+  ✓ admin sin productos bajo minimo ve mensaje                                                                   0.02s
+  ✓ vendedor no ve el aviso de stock                                                                             0.03s
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response                                                                0.03s
+
+  Tests:    31 passed (175 assertions)
+  Duration: 8.59s
